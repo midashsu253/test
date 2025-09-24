@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>錯題集資料庫</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <h1>錯題集資料庫</h1>
+        
+        <!-- 主要功能區域 -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="capture">拍攝/匯入</button>
+            <button class="tab-btn" data-tab="collection">錯題集</button>
+        </div>
+        
+        <!-- 拍攝/匯入頁面 -->
+        <div class="tab-content" id="capture-tab">
+            <div class="camera-container">
+                <video id="camera" autoplay playsinline></video>
+                <canvas id="photo-canvas" style="display:none;"></canvas>
+                <div class="camera-controls">
+                    <button id="capture-btn">拍照</button>
+                    <button id="import-btn">從相冊匯入</button>
+                    <button id="switch-camera-btn">切換相機</button>
+                    <input type="file" id="file-input" accept="image/*" style="display:none;">
+                </div>
+            </div>
+            
+            <div class="edit-container" style="display:none;">
+                <h2>框選錯題</h2>
+                <div class="preview-container">
+                    <img id="photo-preview" alt="預覽圖片">
+                    <div class="image-info">
+                        <p>解析度: <span id="resolution">-</span></p>
+                    </div>
+                </div>
+                
+                <div class="edit-controls">
+                    <button id="select-area-btn">框選區域</button>
+                    <button id="reset-btn">重設</button>
+                </div>
+                
+                <!-- 分類表單 -->
+                <div class="classification-form" style="display:none;">
+                    <h3>錯題分類</h3>
+                    
+                    <div class="form-group">
+                        <label for="subject">科目:</label>
+                        <select id="subject">
+                            <option value="">請選擇</option>
+                            <option value="chinese">國文</option>
+                            <option value="english">英文</option>
+                            <option value="math">數學</option>
+                            <option value="science">自然</option>
+                            <option value="social">社會</option>
+                            <option value="other">其他</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="question-type">題型:</label>
+                        <select id="question-type">
+                            <option value="">請選擇</option>
+                            <option value="true-false">是非題</option>
+                            <option value="multiple-choice">選擇題</option>
+                            <option value="short-answer">簡答題</option>
+                            <option value="essay">申論題</option>
+                            <option value="calculation">計算題</option>
+                            <option value="other">其他</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="error-reason">錯誤原因:</label>
+                        <select id="error-reason">
+                            <option value="">請選擇</option>
+                            <option value="dont-know">此題不會</option>
+                            <option value="calculation-error">計算錯誤</option>
+                            <option value="concept-error">觀念錯誤</option>
+                            <option value="careless">粗心</option>
+                            <option value="other">其他</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="notes">筆記:</label>
+                        <textarea id="notes" placeholder="添加筆記或正確答案..."></textarea>
+                    </div>
+                    
+                    <div class="save-controls">
+                        <button id="save-question-btn">儲存錯題</button>
+                        <button id="cancel-btn">取消</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 錯題集頁面 -->
+        <div class="tab-content" id="collection-tab" style="display:none;">
+            <div class="filter-container">
+                <h2>錯題集</h2>
+                <div class="filters">
+                    <div class="filter-group">
+                        <label for="filter-subject">科目:</label>
+                        <select id="filter-subject">
+                            <option value="all">全部</option>
+                            <option value="chinese">國文</option>
+                            <option value="english">英文</option>
+                            <option value="math">數學</option>
+                            <option value="science">自然</option>
+                            <option value="social">社會</option>
+                            <option value="other">其他</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="filter-type">題型:</label>
+                        <select id="filter-type">
+                            <option value="all">全部</option>
+                            <option value="true-false">是非題</option>
+                            <option value="multiple-choice">選擇題</option>
+                            <option value="short-answer">簡答題</option>
+                            <option value="essay">申論題</option>
+                            <option value="calculation">計算題</option>
+                            <option value="other">其他</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="filter-reason">錯誤原因:</label>
+                        <select id="filter-reason">
+                            <option value="all">全部</option>
+                            <option value="dont-know">此題不會</option>
+                            <option value="calculation-error">計算錯誤</option>
+                            <option value="concept-error">觀念錯誤</option>
+                            <option value="careless">粗心</option>
+                            <option value="other">其他</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="questions-container">
+                <!-- 錯題將在這裡動態生成 -->
+                <div class="no-questions" style="text-align: center; padding: 20px;">
+                    <p>尚未添加任何錯題。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 查看錯題詳情的模態框 -->
+    <div id="question-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>錯題詳情</h2>
+            <div class="question-details">
+                <img id="modal-image" alt="錯題圖片">
+                <div class="question-info">
+                    <p><strong>科目:</strong> <span id="modal-subject"></span></p>
+                    <p><strong>題型:</strong> <span id="modal-type"></span></p>
+                    <p><strong>錯誤原因:</strong> <span id="modal-reason"></span></p>
+                    <p><strong>筆記:</strong></p>
+                    <div id="modal-notes" class="notes-content"></div>
+                </div>
+                <div class="modal-controls">
+                    <button id="edit-question-btn">編輯</button>
+                    <button id="delete-question-btn">刪除</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
